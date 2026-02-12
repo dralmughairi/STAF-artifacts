@@ -1,0 +1,377 @@
+# ============================================================================
+# STAF Configuration Template
+# Script-driven Technical Assurance Framework
+# ============================================================================
+# 
+# This configuration file defines the security baseline for your OT environment.
+# Customize these settings based on your organization's security policies,
+# regulatory requirements, and operational constraints.
+#
+# Version: 1.0
+# Last Updated: 2024
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# GENERAL SETTINGS
+# ----------------------------------------------------------------------------
+general:
+  organization_name: "Your Organization Name"
+  environment_type: "Production"  # Options: Production, UAT, Development
+  assessment_frequency: "Daily"   # Options: Daily, Weekly, Monthly
+  timezone: "UTC"
+  
+  # Notification settings
+  notifications:
+    enabled: true
+    email_recipients:
+      - security-team@example.com
+      - ot-operations@example.com
+    alert_threshold: "MEDIUM"  # Options: LOW, MEDIUM, HIGH, CRITICAL
+
+# ----------------------------------------------------------------------------
+# FRAMEWORK MAPPINGS
+# ----------------------------------------------------------------------------
+frameworks:
+  # NIST Cybersecurity Framework 2.0
+  nist_csf:
+    enabled: true
+    version: "2.0"
+    primary_functions:
+      - "IDENTIFY"
+      - "PROTECT"
+      - "DETECT"
+      - "RESPOND"
+      - "RECOVER"
+  
+  # IEC 62443 Industrial Automation and Control Systems Security
+  iec_62443:
+    enabled: true
+    target_security_level: "SL-3"  # Options: SL-1, SL-2, SL-3, SL-4
+    zones_and_conduits: true
+    
+  # MITRE ATT&CK for ICS
+  mitre_attack:
+    enabled: true
+    version: "v14"
+    focus_areas:
+      - "Initial Access"
+      - "Execution"
+      - "Persistence"
+      - "Lateral Movement"
+      - "Collection"
+
+# ----------------------------------------------------------------------------
+# OT NETWORK ZONES (ISA-99 / IEC 62443-3-2)
+# ----------------------------------------------------------------------------
+network_zones:
+  # Level 0: Physical Process Zone
+  level_0_process:
+    description: "Field devices, sensors, actuators, and PLCs"
+    ip_ranges:
+      - "10.10.0.0/24"
+      - "10.10.1.0/24"
+    security_level: "SL-3"
+    allowed_protocols:
+      - "Modbus/TCP:502"
+      - "DNP3:20000"
+      - "OPC-UA:4840"
+    restricted: true
+    monitoring_priority: "CRITICAL"
+  
+  # Level 1: Basic Control Zone
+  level_1_control:
+    description: "Local HMI, basic controllers, I/O servers"
+    ip_ranges:
+      - "10.10.10.0/24"
+    security_level: "SL-3"
+    allowed_protocols:
+      - "Modbus/TCP:502"
+      - "OPC-UA:4840"
+      - "RDP:3389"
+    restricted: true
+    monitoring_priority: "CRITICAL"
+  
+  # Level 2: Supervisory Control Zone
+  level_2_scada:
+    description: "SCADA systems, historians, asset management"
+    ip_ranges:
+      - "10.10.20.0/24"
+    security_level: "SL-2"
+    allowed_protocols:
+      - "OPC-UA:4840"
+      - "HTTPS:443"
+      - "SQL:1433"
+    restricted: true
+    monitoring_priority: "HIGH"
+  
+  # Level 3: Operations Management Zone
+  level_3_operations:
+    description: "Engineering workstations, maintenance systems"
+    ip_ranges:
+      - "10.10.30.0/24"
+    security_level: "SL-2"
+    allowed_protocols:
+      - "HTTPS:443"
+      - "RDP:3389"
+      - "SSH:22"
+    restricted: false
+    monitoring_priority: "MEDIUM"
+  
+  # DMZ: Demilitarized Zone
+  dmz:
+    description: "Data exchange with IT/business networks"
+    ip_ranges:
+      - "172.16.1.0/24"
+    security_level: "SL-2"
+    allowed_protocols:
+      - "HTTPS:443"
+      - "SSH:22"
+    restricted: true
+    monitoring_priority: "HIGH"
+
+# ----------------------------------------------------------------------------
+# SECURITY BASELINE THRESHOLDS
+# ----------------------------------------------------------------------------
+security_baseline:
+  # Authentication and Access Control
+  authentication:
+    password_max_age_days: 90
+    password_min_length: 14
+    password_complexity_required: true
+    account_lockout_threshold: 5
+    account_lockout_duration_minutes: 30
+    require_mfa: true
+    mfa_methods:
+      - "TOTP"
+      - "Hardware Token"
+      - "Smart Card"
+  
+  # Session Management
+  session_management:
+    max_idle_timeout_minutes: 15
+    max_session_lifetime_hours: 8
+    concurrent_sessions_per_user: 2
+    require_session_encryption: true
+  
+  # Network Security
+  network_security:
+    require_network_segmentation: true
+    max_open_ports_per_zone: 10
+    require_encrypted_communications: true
+    allowed_encryption_levels:
+      - "TLS 1.2"
+      - "TLS 1.3"
+      - "IPSec"
+  
+  # Logging and Monitoring
+  logging:
+    log_retention_days: 365
+    max_log_size_gb: 5.0
+    log_all_authentication_attempts: true
+    log_all_privileged_access: true
+    log_all_configuration_changes: true
+    centralized_logging_required: true
+    
+  # Patch Management
+  patch_management:
+    critical_patch_window_days: 30
+    high_patch_window_days: 60
+    medium_patch_window_days: 90
+    test_before_deployment: true
+    rollback_plan_required: true
+
+# ----------------------------------------------------------------------------
+# VALIDATION SCRIPT SETTINGS
+# ----------------------------------------------------------------------------
+validation_scripts:
+  # Script execution settings
+  execution:
+    max_concurrent_scripts: 5
+    script_timeout_minutes: 10
+    retry_on_failure: true
+    max_retries: 3
+    retry_delay_seconds: 30
+  
+  # Script categories and priorities
+  categories:
+    authentication:
+      enabled: true
+      priority: "CRITICAL"
+      schedule: "0 */6 * * *"  # Every 6 hours
+      
+    network_security:
+      enabled: true
+      priority: "HIGH"
+      schedule: "0 0 * * *"  # Daily at midnight
+      
+    system_hardening:
+      enabled: true
+      priority: "HIGH"
+      schedule: "0 2 * * *"  # Daily at 2 AM
+      
+    logging_audit:
+      enabled: true
+      priority: "MEDIUM"
+      schedule: "0 4 * * 0"  # Weekly on Sunday at 4 AM
+      
+    compliance_check:
+      enabled: true
+      priority: "MEDIUM"
+      schedule: "0 6 * * 1"  # Weekly on Monday at 6 AM
+
+# ----------------------------------------------------------------------------
+# ELK STACK CONFIGURATION
+# ----------------------------------------------------------------------------
+elk_stack:
+  # Elasticsearch settings
+  elasticsearch:
+    enabled: true
+    hosts:
+      - "https://elasticsearch.example.com:9200"
+    index_prefix: "staf"
+    index_pattern: "staf-{yyyy.MM.dd}"
+    retention_days: 90
+    authentication:
+      method: "api_key"  # Options: basic, api_key, certificate
+      username: "staf_writer"
+      # password: "<stored_securely>"
+      # api_key: "<stored_securely>"
+  
+  # Logstash settings
+  logstash:
+    enabled: true
+    host: "logstash.example.com"
+    port: 5044
+    protocol: "tcp"
+    ssl_enabled: true
+    
+  # Kibana settings
+  kibana:
+    enabled: true
+    url: "https://kibana.example.com:5601"
+    default_dashboard: "staf-overview"
+    refresh_interval_seconds: 60
+
+# ----------------------------------------------------------------------------
+# ALERT AND RESPONSE RULES
+# ----------------------------------------------------------------------------
+alerting:
+  # Severity-based alerting
+  severity_rules:
+    critical:
+      immediate_notification: true
+      escalation_time_minutes: 15
+      escalation_recipients:
+        - security-incident-response@example.com
+        - ciso@example.com
+      
+    high:
+      immediate_notification: true
+      escalation_time_minutes: 60
+      escalation_recipients:
+        - security-team@example.com
+      
+    medium:
+      immediate_notification: false
+      batch_notification_interval_hours: 4
+      escalation_time_minutes: 240
+      
+    low:
+      immediate_notification: false
+      batch_notification_interval_hours: 24
+  
+  # Specific alert rules
+  rules:
+    - name: "Unauthorized RDP Access Attempt"
+      condition: "failed_rdp_attempts > 5 in 15 minutes"
+      severity: "HIGH"
+      mitre_technique: "T1021.001"
+      
+    - name: "Disabled Security Control"
+      condition: "security_control_status == disabled"
+      severity: "CRITICAL"
+      nist_function: "PROTECT"
+      
+    - name: "Zone Isolation Breach"
+      condition: "prohibited_zone_communication_detected"
+      severity: "CRITICAL"
+      iec_62443: "SR 5.1"
+      
+    - name: "Expired Credentials"
+      condition: "password_age > max_password_age"
+      severity: "MEDIUM"
+      nist_function: "PROTECT"
+
+# ----------------------------------------------------------------------------
+# COMPLIANCE REPORTING
+# ----------------------------------------------------------------------------
+reporting:
+  # Report generation schedule
+  schedule:
+    daily_summary: true
+    weekly_detailed: true
+    monthly_executive: true
+    quarterly_compliance: true
+  
+  # Report recipients
+  distribution:
+    daily:
+      - ot-security@example.com
+    weekly:
+      - ot-security@example.com
+      - ot-manager@example.com
+    monthly:
+      - ot-security@example.com
+      - ot-manager@example.com
+      - compliance@example.com
+    quarterly:
+      - ciso@example.com
+      - compliance@example.com
+      - audit-committee@example.com
+  
+  # Compliance standards to include
+  compliance_standards:
+    - "NIST CSF 2.0"
+    - "IEC 62443"
+    - "NERC CIP"
+    - "ISO 27001"
+    - "SOC 2 Type II"
+
+# ----------------------------------------------------------------------------
+# NOTES AND DOCUMENTATION
+# ----------------------------------------------------------------------------
+# 
+# CUSTOMIZATION GUIDELINES:
+# 
+# 1. IP Address Ranges: Replace example IP ranges with your actual OT network
+#    subnets. Ensure proper network segmentation according to ISA-99/IEC 62443.
+#
+# 2. Security Thresholds: Adjust password policies, session timeouts, and
+#    other thresholds based on your organization's security policies and
+#    regulatory requirements.
+#
+# 3. Framework Selection: Enable only the frameworks that are relevant to
+#    your organization. Each framework adds validation overhead.
+#
+# 4. Script Scheduling: Adjust cron expressions based on your operational
+#    windows and maintenance schedules. Avoid running scripts during
+#    critical production periods.
+#
+# 5. Alert Recipients: Update email addresses and escalation paths to match
+#    your organization's security incident response structure.
+#
+# 6. ELK Stack: Configure connection details for your Elasticsearch, Logstash,
+#    and Kibana instances. Ensure proper authentication and encryption.
+#
+# 7. Compliance Standards: Include only the standards that apply to your
+#    organization to avoid unnecessary reporting overhead.
+#
+# SECURITY CONSIDERATIONS:
+#
+# - Store sensitive credentials (passwords, API keys) in a secure vault
+# - Use environment variables or encrypted configuration files for secrets
+# - Implement proper access controls on this configuration file
+# - Regular review and update this configuration as your environment evolves
+# - Validate changes in a test environment before production deployment
+#
+# ============================================================================
